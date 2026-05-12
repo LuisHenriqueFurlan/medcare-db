@@ -2,24 +2,45 @@
 
 Projeto acadêmico de banco de dados desenvolvido para a Clínica MedCare, uma clínica médica de médio porte que precisava centralizar informações, reduzir erros em controles manuais e automatizar processos essenciais.
 
-O projeto foi desenvolvido em SQL Server, utilizando conceitos de modelagem relacional, DDL, DML, constraints, chaves primárias, chaves estrangeiras e regras de negócio.
+O projeto foi desenvolvido em SQL Server, utilizando conceitos de modelagem relacional, DDL, DML, constraints, chaves primárias, chaves estrangeiras, views, procedures e regras de negócio.
+
+---
 
 ## Tecnologias utilizadas
 
 - SQL Server
-- SQL Server Management Studio
+- SQL Server Management Studio (SSMS)
 - T-SQL
-- Git e GitHub
+- Git
+- GitHub
+
+---
 
 ## Modelo Entidade-Relacionamento
 
-Abaixo está o MER do projeto gerado no SQL Server Management Studio:
+Abaixo está o MER do projeto gerado no SQL Server Management Studio.
 
 ![MER MedCare](./mer-medcare.png)
 
+---
+
+## Objetivo do projeto
+
+A clínica MedCare utilizava planilhas e controles manuais para armazenar informações de pacientes, médicos, consultas e faturamento.
+
+O objetivo do projeto foi desenvolver um banco de dados relacional capaz de:
+
+- Centralizar informações
+- Evitar redundância de dados
+- Automatizar processos
+- Garantir integridade relacional
+- Facilitar consultas e relatórios gerenciais
+
+---
+
 ## Entidades principais
 
-As entidades identificadas inicialmente foram:
+As principais entidades modeladas foram:
 
 - Paciente
 - Médico
@@ -29,90 +50,86 @@ As entidades identificadas inicialmente foram:
 - Exame
 - Convênio
 - Funcionário
+- Pagamentos
 
-## Tabelas extras criadas
+---
 
-Além das entidades principais, foram criadas tabelas auxiliares para representar corretamente os relacionamentos e regras do sistema.
+## Tabelas auxiliares criadas
+
+Além das entidades principais, foram criadas tabelas auxiliares para representar corretamente os relacionamentos e regras de negócio.
 
 ### MedicoEspecialidade
 
-Criada para resolver o relacionamento muitos-para-muitos entre médicos e especialidades.
+Tabela criada para resolver o relacionamento muitos-para-muitos entre médicos e especialidades.
 
-Um médico pode atuar em mais de uma especialidade, e uma especialidade pode ter vários médicos.
+Um médico pode atuar em mais de uma especialidade, e uma especialidade pode possuir vários médicos.
 
 Exemplo:
 
 - Um médico pode atender Cardiologia e Clínica Geral
-- A especialidade Clínica Geral pode ser atendida por vários médicos
+- Uma especialidade pode ser atendida por diversos médicos
 
-Por isso, foi criada a tabela intermediária `MedicoEspecialidade`.
+---
 
 ### Pagamentos
 
-Criada para controlar o faturamento das consultas.
+Tabela criada para controlar o faturamento das consultas.
 
-Apesar do requisito falar em faturamento, foi necessário separar os pagamentos em uma tabela própria, pois uma consulta pode ter mais de uma forma de pagamento.
+Foi modelada separadamente porque uma consulta pode possuir múltiplos pagamentos.
 
 Exemplo:
 
-- Parte no cartão de crédito
-- Parte no PIX
-- Parte pelo convênio
+- Parte paga no cartão
+- Parte paga via PIX
+- Parte coberta por convênio
 
-Dessa forma, a relação entre Consulta e Pagamentos ficou como um para muitos.
+---
 
-## Regras de negócio implementadas até o momento
+## Regras de negócio implementadas
 
-### CPF único para pacientes
+### Pacientes
 
-A tabela `Paciente` utiliza `UNIQUE` no campo CPF para impedir o cadastro duplicado de pacientes.
+- CPF único
+- Convênio opcional
+- Apenas um convênio por paciente
 
-### CRM único para médicos
+### Médicos
 
-A tabela `Medico` utiliza `UNIQUE` no campo CRM para impedir que dois médicos sejam cadastrados com o mesmo registro profissional.
+- CRM único
+- Um médico pode possuir múltiplas especialidades
 
-### Nome único para especialidades
+### Consultas
 
-A tabela `Especialidade` utiliza `UNIQUE` no nome da especialidade para evitar duplicidade.
+- Médico não pode ter duas consultas no mesmo horário
+- Status controlado com CHECK
+- Valores monetários armazenados com DECIMAL
+- Relacionamento com paciente, médico e especialidade
 
-### Médico não pode ter duas consultas no mesmo horário
-
-Na tabela `Consulta`, foi criada uma restrição `UNIQUE` composta entre `id_medico` e `data_hora`.
-
-Isso impede que o mesmo médico seja agendado para duas consultas no mesmo horário.
-
-### Status controlado para consultas
-
-A tabela `Consulta` utiliza `CHECK` para permitir apenas os seguintes status:
+Status permitidos:
 
 - AGENDADA
 - REALIZADA
 - CANCELADA
 
-### Uma consulta só pode ter um prontuário
+### Prontuário
 
-A tabela `Prontuario` possui uma restrição `UNIQUE` no campo `id_consulta`.
+- Cada consulta pode possuir apenas um prontuário
 
-Isso garante que uma consulta tenha no máximo um prontuário vinculado.
+### Exames
 
-### Exames vinculados a consultas
+- Um exame sempre pertence a uma consulta
+- Uma consulta pode possuir vários exames
 
-A tabela `Exame` possui chave estrangeira para `Consulta`.
+### Pagamentos
 
-Uma consulta pode ter vários exames, por isso o campo `id_consulta` não é único na tabela de exames.
-
-### Status controlado para pagamentos
-
-A tabela `Pagamentos` utiliza `CHECK` para permitir apenas os seguintes status:
+Status permitidos:
 
 - PENDENTE
 - PAGO
 - CANCELADO
 - ESTORNADO
 
-### Forma de pagamento controlada
-
-A tabela `Pagamentos` também utiliza `CHECK` para permitir apenas formas de pagamento válidas:
+Formas de pagamento permitidas:
 
 - CARTAO_CREDITO
 - CARTAO_DEBITO
@@ -120,8 +137,78 @@ A tabela `Pagamentos` também utiliza `CHECK` para permitir apenas formas de pag
 - DINHEIRO
 - CONVENIO
 
+---
+
+## Views criadas
+
+O projeto possui views para facilitar consultas e relatórios.
+
+### vw_ConsultasDetalhadas
+
+Retorna consultas realizadas contendo:
+
+- paciente
+- médico
+- especialidade
+- data
+- sala
+- valor
+
+### vw_TotalConsultasMedicos
+
+Quantidade total de consultas por médico.
+
+### vw_FaturamentoMedicos
+
+Faturamento total por médico.
+
+### vw_FaturamentoEspecialidades
+
+Faturamento total por especialidade.
+
+### vw_ConsultasPorStatus
+
+Quantidade de consultas agrupadas por status.
+
+---
+
+## Procedure criada
+
+### sp_AgendarConsulta
+
+Procedure responsável pelo agendamento de consultas.
+
+Funcionalidades implementadas:
+
+- Inserção automatizada da consulta
+- Status inicial automático como AGENDADA
+- Validação de conflito de horário do médico
+- Mensagens de retorno para sucesso ou erro
+
+---
+
 ## Estrutura dos scripts
 
 ```text
+00_create_database.sql
 01_create_tables.sql
+03_queries_views.sql
 04_insert_data.sql
+05_procedures.sql
+
+## Dump do banco de dados
+
+O projeto possui um dump completo para recriar o banco em outro ambiente SQL Server.
+
+Arquivo:
+
+[medcare_dump1.sql](./medcare_dump1.sql)
+
+Esse dump contém:
+
+- Estrutura das tabelas
+- Constraints
+- Chaves primárias e estrangeiras
+- Dados de teste
+- Views
+- Procedures
