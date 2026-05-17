@@ -212,3 +212,73 @@ Esse dump contém:
 - Dados de teste
 - Views
 - Procedures
+
+---
+
+## Trigger implementada
+
+### tr_FaturarConsulta
+
+Trigger responsável por automatizar o faturamento após a realização de consultas.
+
+Funcionamento:
+
+1. Detecta alteração de status:
+
+```text
+AGENDADA → REALIZADA
+```
+
+2. Obtém o convênio do paciente
+
+3. Obtém o percentual de cobertura
+
+4. Calcula automaticamente o valor final:
+
+```text
+valor_final = valor_original - desconto
+```
+
+5. Gera automaticamente um registro na tabela Pagamentos
+
+Campos gerados automaticamente:
+
+- id_consulta
+- valor_original
+- valor_pago
+- status
+- forma_pagamento
+- data_pagamento
+
+Exemplo:
+
+Consulta:
+
+```text
+Valor: R$150
+Cobertura: 70%
+```
+
+Resultado:
+
+```text
+Convênio cobre: R$105
+Paciente paga: R$45
+```
+
+---
+
+## Dump do banco de dados
+
+O projeto possui um backup completo:
+
+[medcare_dump_final.sql](./medcare_dump_final.sql)
+
+Contém:
+
+- Tabelas
+- Dados
+- Constraints
+- Views
+- Procedures
+- Trigger
