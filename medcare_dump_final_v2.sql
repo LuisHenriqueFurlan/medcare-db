@@ -1,6 +1,6 @@
 USE [master]
 GO
-/****** Objeto:  Database [MedCareDB]    Data do Script: 17/05/2026 13:56:25 ******/
+/****** Objeto:  Database [MedCareDB]    Data do Script: 17/05/2026 15:11:49 ******/
 CREATE DATABASE [MedCareDB]
  CONTAINMENT = NONE
  ON  PRIMARY 
@@ -84,7 +84,7 @@ ALTER DATABASE [MedCareDB] SET QUERY_STORE (OPERATION_MODE = READ_WRITE, CLEANUP
 GO
 USE [MedCareDB]
 GO
-/****** Objeto:  Table [dbo].[Especialidade]    Data do Script: 17/05/2026 13:56:26 ******/
+/****** Objeto:  Table [dbo].[Especialidade]    Data do Script: 17/05/2026 15:11:51 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -98,7 +98,7 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Objeto:  Table [dbo].[Medico]    Data do Script: 17/05/2026 13:56:26 ******/
+/****** Objeto:  Table [dbo].[Medico]    Data do Script: 17/05/2026 15:11:51 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -116,7 +116,7 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Objeto:  Table [dbo].[Paciente]    Data do Script: 17/05/2026 13:56:26 ******/
+/****** Objeto:  Table [dbo].[Paciente]    Data do Script: 17/05/2026 15:11:51 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -136,7 +136,7 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Objeto:  Table [dbo].[Consulta]    Data do Script: 17/05/2026 13:56:26 ******/
+/****** Objeto:  Table [dbo].[Consulta]    Data do Script: 17/05/2026 15:11:51 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -156,7 +156,7 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Objeto:  View [dbo].[vw_ConsultasDetalhadas]    Data do Script: 17/05/2026 13:56:26 ******/
+/****** Objeto:  View [dbo].[vw_ConsultasDetalhadas]    Data do Script: 17/05/2026 15:11:51 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -178,9 +178,9 @@ JOIN Medico m
 	ON c.id_medico = m.id_medico
 JOIN Especialidade e
 	ON c.id_especialidade = e.id_especialidade
-WHERE c.status = 'REALIZADA';
+WHERE c.status = 'REALIZADA'
 GO
-/****** Objeto:  View [dbo].[vw_TotalConsultasMedicos]    Data do Script: 17/05/2026 13:56:26 ******/
+/****** Objeto:  View [dbo].[vw_TotalConsultasMedicos]    Data do Script: 17/05/2026 15:11:51 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -192,9 +192,9 @@ SELECT
 FROM Consulta c
 JOIN Medico m
 	ON c.id_medico = m.id_medico
-GROUP BY m.nome_completo;
+GROUP BY m.nome_completo
 GO
-/****** Objeto:  View [dbo].[vw_FaturamentoMedicos]    Data do Script: 17/05/2026 13:56:26 ******/
+/****** Objeto:  View [dbo].[vw_FaturamentoMedicos]    Data do Script: 17/05/2026 15:11:51 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -208,9 +208,9 @@ JOIN Medico m
 	ON c.id_medico = m.id_medico
 WHERE c.status = 'REALIZADA'
 GROUP BY m.nome_completo
-HAVING SUM(c.valor) > 300;
+HAVING SUM(c.valor) > 300
 GO
-/****** Objeto:  View [dbo].[vw_FaturamentoEspecialidades]    Data do Script: 17/05/2026 13:56:26 ******/
+/****** Objeto:  View [dbo].[vw_FaturamentoEspecialidades]    Data do Script: 17/05/2026 15:11:51 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -223,22 +223,21 @@ FROM Consulta c
 JOIN Especialidade e
 	ON c.id_especialidade = e.id_especialidade
 WHERE c.status = 'REALIZADA'
-GROUP BY e.nome;
+GROUP BY e.nome
 GO
-/****** Objeto:  View [dbo].[vw_ConsultasPorStatus]    Data do Script: 17/05/2026 13:56:26 ******/
+/****** Objeto:  View [dbo].[vw_ConsultasPorStatus]    Data do Script: 17/05/2026 15:11:51 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-
 CREATE VIEW [dbo].[vw_ConsultasPorStatus] AS
 SELECT
 	c.status,
 	COUNT(*) AS total_consultas
 FROM Consulta c
-GROUP BY c.status;
+GROUP BY c.status
 GO
-/****** Objeto:  Table [dbo].[Convenio]    Data do Script: 17/05/2026 13:56:26 ******/
+/****** Objeto:  Table [dbo].[Convenio]    Data do Script: 17/05/2026 15:11:51 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -255,7 +254,7 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Objeto:  Table [dbo].[Exame]    Data do Script: 17/05/2026 13:56:26 ******/
+/****** Objeto:  Table [dbo].[Exame]    Data do Script: 17/05/2026 15:11:51 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -273,7 +272,7 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Objeto:  Table [dbo].[Funcionario]    Data do Script: 17/05/2026 13:56:26 ******/
+/****** Objeto:  Table [dbo].[Funcionario]    Data do Script: 17/05/2026 15:11:51 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -292,7 +291,7 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Objeto:  Table [dbo].[MedicoEspecialidade]    Data do Script: 17/05/2026 13:56:26 ******/
+/****** Objeto:  Table [dbo].[MedicoEspecialidade]    Data do Script: 17/05/2026 15:11:51 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -307,7 +306,7 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Objeto:  Table [dbo].[Pagamentos]    Data do Script: 17/05/2026 13:56:26 ******/
+/****** Objeto:  Table [dbo].[Pagamentos]    Data do Script: 17/05/2026 15:11:51 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -326,7 +325,7 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Objeto:  Table [dbo].[Prontuario]    Data do Script: 17/05/2026 13:56:26 ******/
+/****** Objeto:  Table [dbo].[Prontuario]    Data do Script: 17/05/2026 15:11:51 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -363,7 +362,7 @@ INSERT [dbo].[Consulta] ([id_consulta], [id_paciente], [id_medico], [id_especial
 GO
 INSERT [dbo].[Consulta] ([id_consulta], [id_paciente], [id_medico], [id_especialidade], [data_hora], [status], [sala], [valor]) VALUES (24, 8, 2, 3, CAST(N'2025-06-11T10:00:00.000' AS DateTime), N'REALIZADA', N'Sala 2', CAST(180.00 AS Decimal(10, 2)))
 GO
-INSERT [dbo].[Consulta] ([id_consulta], [id_paciente], [id_medico], [id_especialidade], [data_hora], [status], [sala], [valor]) VALUES (25, 9, 3, 4, CAST(N'2025-06-11T11:00:00.000' AS DateTime), N'AGENDADA', N'Sala 3', CAST(220.00 AS Decimal(10, 2)))
+INSERT [dbo].[Consulta] ([id_consulta], [id_paciente], [id_medico], [id_especialidade], [data_hora], [status], [sala], [valor]) VALUES (25, 9, 3, 4, CAST(N'2025-06-11T11:00:00.000' AS DateTime), N'REALIZADA', N'Sala 3', CAST(220.00 AS Decimal(10, 2)))
 GO
 INSERT [dbo].[Consulta] ([id_consulta], [id_paciente], [id_medico], [id_especialidade], [data_hora], [status], [sala], [valor]) VALUES (26, 10, 4, 1, CAST(N'2025-06-11T12:00:00.000' AS DateTime), N'CANCELADA', N'Sala 2', CAST(160.00 AS Decimal(10, 2)))
 GO
@@ -475,7 +474,7 @@ INSERT [dbo].[Pagamentos] ([id_pagamento], [id_consulta], [valor_original], [val
 GO
 SET IDENTITY_INSERT [dbo].[Pagamentos] OFF
 GO
-/****** Objeto:  Index [UQ__Consulta__2F5347DA9E3213EA]    Data do Script: 17/05/2026 13:56:26 ******/
+/****** Objeto:  Index [UQ__Consulta__2F5347DA04ECF81F]    Data do Script: 17/05/2026 15:11:51 ******/
 ALTER TABLE [dbo].[Consulta] ADD UNIQUE NONCLUSTERED 
 (
 	[id_medico] ASC,
@@ -484,7 +483,7 @@ ALTER TABLE [dbo].[Consulta] ADD UNIQUE NONCLUSTERED
 GO
 SET ANSI_PADDING ON
 GO
-/****** Objeto:  Index [UQ__Funciona__AB6E61648D3BBED4]    Data do Script: 17/05/2026 13:56:26 ******/
+/****** Objeto:  Index [UQ__Funciona__AB6E6164018ED89B]    Data do Script: 17/05/2026 15:11:51 ******/
 ALTER TABLE [dbo].[Funcionario] ADD UNIQUE NONCLUSTERED 
 (
 	[email] ASC
@@ -492,7 +491,7 @@ ALTER TABLE [dbo].[Funcionario] ADD UNIQUE NONCLUSTERED
 GO
 SET ANSI_PADDING ON
 GO
-/****** Objeto:  Index [UQ__Funciona__D836E71F7FC361D4]    Data do Script: 17/05/2026 13:56:26 ******/
+/****** Objeto:  Index [UQ__Funciona__D836E71F82D12710]    Data do Script: 17/05/2026 15:11:51 ******/
 ALTER TABLE [dbo].[Funcionario] ADD UNIQUE NONCLUSTERED 
 (
 	[cpf] ASC
@@ -500,13 +499,13 @@ ALTER TABLE [dbo].[Funcionario] ADD UNIQUE NONCLUSTERED
 GO
 SET ANSI_PADDING ON
 GO
-/****** Objeto:  Index [UQ__Paciente__D836E71FE29B4E74]    Data do Script: 17/05/2026 13:56:26 ******/
+/****** Objeto:  Index [UQ__Paciente__D836E71F90E440B0]    Data do Script: 17/05/2026 15:11:51 ******/
 ALTER TABLE [dbo].[Paciente] ADD UNIQUE NONCLUSTERED 
 (
 	[cpf] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 GO
-/****** Objeto:  Index [UQ__Prontuar__6F53588AB056C79B]    Data do Script: 17/05/2026 13:56:26 ******/
+/****** Objeto:  Index [UQ__Prontuar__6F53588A78747274]    Data do Script: 17/05/2026 15:11:51 ******/
 ALTER TABLE [dbo].[Prontuario] ADD UNIQUE NONCLUSTERED 
 (
 	[id_consulta] ASC
@@ -549,7 +548,7 @@ ALTER TABLE [dbo].[Pagamentos]  WITH CHECK ADD CHECK  (([forma_pagamento]='CONVE
 GO
 ALTER TABLE [dbo].[Pagamentos]  WITH CHECK ADD CHECK  (([status]='ESTORNADO' OR [status]='CANCELADO' OR [status]='PAGO' OR [status]='PENDENTE'))
 GO
-/****** Objeto:  StoredProcedure [dbo].[sp_AgendarConsulta]    Data do Script: 17/05/2026 13:56:26 ******/
+/****** Objeto:  StoredProcedure [dbo].[sp_AgendarConsulta]    Data do Script: 17/05/2026 15:11:51 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -601,6 +600,60 @@ BEGIN
 	END
 
 END;
+GO
+/****** Objeto:  Trigger [dbo].[tr_FaturarConsulta]    Data do Script: 17/05/2026 15:11:51 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TRIGGER [dbo].[tr_FaturarConsulta]
+ON [dbo].[Consulta]
+AFTER UPDATE
+AS
+BEGIN
+
+	IF EXISTS (
+		SELECT 1
+		FROM INSERTED i
+		JOIN DELETED d
+			ON i.id_consulta = d.id_consulta
+		WHERE d.status <> 'REALIZADA'
+		AND i.status = 'REALIZADA'
+	)
+	BEGIN
+
+		INSERT INTO Pagamentos(
+			id_consulta,
+			valor_original,
+			valor_pago,
+			status,
+			forma_pagamento,
+			data_pagamento
+		)
+
+		SELECT
+			i.id_consulta,
+			i.valor,
+
+			i.valor - (
+				i.valor * (c.percentual_cobertura / 100)
+			),
+
+			'PENDENTE',
+			'CONVENIO',
+			GETDATE()
+
+		FROM INSERTED i
+		JOIN Paciente p
+			ON i.id_paciente = p.id_paciente
+		JOIN Convenio c
+			ON p.id_convenio = c.id_convenio;
+
+	END
+
+END;
+GO
+ALTER TABLE [dbo].[Consulta] ENABLE TRIGGER [tr_FaturarConsulta]
 GO
 USE [master]
 GO
