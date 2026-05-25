@@ -1,123 +1,473 @@
-# MedCare Database
+# MedCareDB - Sistema Hospitalar Integrado com Controle de Estoque
 
-Projeto acadêmico de banco de dados desenvolvido para a Clínica MedCare, uma clínica médica de médio porte que precisava centralizar informações, reduzir erros em controles manuais e automatizar processos essenciais. :contentReference[oaicite:0]{index=0}
+## Sobre o projeto
 
-O projeto foi desenvolvido em SQL Server utilizando conceitos de:
+O MedCareDB é um sistema de gerenciamento hospitalar desenvolvido como projeto acadêmico de Banco de Dados. O objetivo do projeto foi simular processos reais de um ambiente hospitalar, utilizando conceitos de modelagem relacional, consultas SQL, procedures, views, triggers e integração entre sistemas.
 
-- Modelagem relacional
-- DDL
-- DML
-- Constraints
-- Chaves primárias
-- Chaves estrangeiras
-- Views
-- Procedures
-- Triggers
-- Regras de negócio
+Durante o desenvolvimento, foram implementadas funcionalidades para:
+
+- cadastro de pacientes
+- cadastro de médicos
+- cadastro de especialidades
+- gerenciamento de consultas
+- gerenciamento de exames
+- gerenciamento de prontuários
+- controle de convênios
+- faturamento automático
+- geração de pagamentos
+- integração com sistema externo de estoque hospitalar
 
 ---
 
-## Tecnologias utilizadas
+# Tecnologias utilizadas
 
-- SQL Server
+### Banco de Dados
+
+- SQL Server (desenvolvimento inicial)
+- MariaDB (conversão e integração)
+
+### Ferramentas
+
 - SQL Server Management Studio (SSMS)
-- T-SQL
-- Git
-- GitHub
 - DBeaver
 
 ---
 
-## Modelo Entidade-Relacionamento
+# Objetivo do sistema
 
-Abaixo está o MER do projeto gerado no SQL Server Management Studio.
+O sistema foi desenvolvido para representar o fluxo de um hospital:
 
-![MER MedCare](./mer-medcare.png)
+```text
+Paciente
+     ↓
+Agendamento de consulta
+     ↓
+Consulta realizada
+     ↓
+Prontuário atualizado
+     ↓
+Pagamento gerado
+     ↓
+Materiais utilizados identificados
+     ↓
+Baixa automática no estoque
+```
 
 ---
 
-## Objetivo do projeto
+# Estrutura do projeto
 
-A clínica MedCare utilizava planilhas e controles manuais para armazenar informações de pacientes, médicos, consultas e faturamento.
-
-O objetivo do projeto foi desenvolver um banco de dados relacional capaz de:
-
-- Centralizar informações
-- Evitar redundância de dados
-- Automatizar processos
-- Garantir integridade relacional
-- Facilitar consultas e relatórios gerenciais
+```text
+medcare-db/
+│
+├── dumps/
+│   ├── medcare_dump_integrado.sql
+│   └── db_estoque08_dump.sql
+│
+├── testes/
+│   └── testes_integracao.sql
+│
+├── sql/
+│   ├── 01_create_tables.sql
+│   ├── 03_queries_views.sql
+│   ├── 04_insert_data.sql
+│   ├── 05_procedures.sql
+│   └── 06_triggers.sql
+│
+├── imagens/
+│   └── mer-medcare.png
+│
+└── README.md
+```
 
 ---
 
-## Entidades principais
+# Modelo Entidade Relacionamento
 
-As principais entidades modeladas foram:
+O sistema foi modelado utilizando entidades hospitalares principais:
+
+### Entidades principais
 
 - Paciente
 - Médico
 - Especialidade
 - Consulta
-- Prontuário
-- Exame
 - Convênio
-- Funcionário
+- Exame
+- Prontuário
 - Pagamentos
+- Funcionário
+
+### Entidades auxiliares
+
+- MedicoEspecialidade
+- ConsultaProduto
 
 ---
 
-## Tabelas auxiliares criadas
+# Principais tabelas
 
-Além das entidades principais, foram criadas tabelas auxiliares para representar corretamente relacionamentos e regras de negócio.
+## Paciente
 
-### MedicoEspecialidade
+Tabela responsável pelo armazenamento dos dados dos pacientes.
 
-Tabela criada para resolver o relacionamento muitos-para-muitos entre médicos e especialidades.
+Campos:
+
+- id_paciente
+- nome
+- CPF
+- telefone
+- email
+- endereço
+- id_convenio
 
 Exemplo:
 
-- Um médico pode atender Cardiologia e Clínica Geral
-- Uma especialidade pode possuir vários médicos
+```sql
+SELECT *
+FROM Paciente;
+```
 
 ---
 
-### Pagamentos
+## Médico
 
-Tabela criada para controlar o faturamento das consultas.
+Tabela responsável pelos médicos cadastrados.
 
-Foi modelada separadamente porque uma consulta pode possuir múltiplos pagamentos.
+Campos:
 
-Exemplo:
-
-- Parte paga via PIX
-- Parte paga via cartão
-- Parte coberta por convênio
+- CRM
+- nome
+- telefone
+- email
+- ativo
 
 ---
 
-## Regras de negócio implementadas
+## Consulta
 
-### Pacientes
+Tabela responsável pelo gerenciamento das consultas.
 
-- CPF único
-- Convênio opcional
-- Apenas um convênio por paciente
+Campos:
 
-### Médicos
+- paciente
+- médico
+- especialidade
+- data/hora
+- sala
+- valor
+- status
 
-- CRM único
-- Um médico pode possuir múltiplas especialidades
-
-### Consultas
-
-- Médico não pode possuir duas consultas no mesmo horário
-- Status controlado por CHECK
-- Valores monetários armazenados usando DECIMAL
-- Relacionamento com paciente, médico e especialidade
-
-Status permitidos:
+Status possíveis:
 
 ```text
 AGENDADA
 REALIZADA
 CANCELADA
+```
+
+---
+
+## Pagamentos
+
+Tabela responsável pelo faturamento hospitalar.
+
+Campos:
+
+- valor_original
+- valor_pago
+- forma_pagamento
+- status
+- data_pagamento
+
+---
+
+# Regras de negócio implementadas
+
+Foram implementadas regras para garantir integridade e funcionamento do sistema.
+
+## Chaves primárias
+
+Exemplo:
+
+```sql
+id_paciente INT PRIMARY KEY AUTO_INCREMENT
+```
+
+---
+
+## Chaves estrangeiras
+
+Exemplo:
+
+```sql
+FOREIGN KEY(id_paciente)
+REFERENCES Paciente(id_paciente)
+```
+
+---
+
+## Validação de consultas realizadas
+
+Exemplo:
+
+```sql
+IF OLD.status <> 'REALIZADA'
+AND NEW.status='REALIZADA'
+```
+
+Objetivo:
+
+Evitar geração de pagamentos duplicados.
+
+---
+
+# Procedures implementadas
+
+## sp_AgendarConsulta
+
+Responsável por:
+
+- inserir consultas
+- validar informações
+- definir status inicial
+
+Exemplo:
+
+```sql
+CALL sp_AgendarConsulta(
+1,
+2,
+1,
+'2026-06-01 14:00',
+'Sala 03',
+150
+);
+```
+
+---
+
+# Views implementadas
+
+## vw_ConsultasPorStatus
+
+Mostra quantidade de consultas por status.
+
+Exemplo:
+
+```sql
+SELECT *
+FROM vw_ConsultasPorStatus;
+```
+
+---
+
+## vw_FaturamentoEspecialidades
+
+Calcula faturamento por especialidade.
+
+Exemplo:
+
+```sql
+SELECT *
+FROM vw_FaturamentoEspecialidades;
+```
+
+---
+
+## vw_TotalConsultasMedicos
+
+Mostra quantidade total de consultas por médico.
+
+Exemplo:
+
+```sql
+SELECT *
+FROM vw_TotalConsultasMedicos;
+```
+
+---
+
+# Utilização de GROUP BY e HAVING
+
+Exemplo:
+
+```sql
+SELECT
+m.nome_completo,
+COUNT(*) total_consultas
+
+FROM Consulta c
+
+JOIN Medico m
+ON c.id_medico=m.id_medico
+
+GROUP BY m.nome_completo
+
+HAVING COUNT(*)>2;
+```
+
+Objetivo:
+
+- agrupar registros
+- realizar filtros sobre grupos
+
+---
+
+# Trigger de faturamento
+
+Foi implementada uma trigger para geração automática de pagamentos.
+
+Exemplo:
+
+```sql
+CREATE TRIGGER tr_FaturarConsulta
+AFTER UPDATE ON Consulta
+```
+
+Funcionamento:
+
+```text
+Consulta muda para REALIZADA
+↓
+Pagamento criado automaticamente
+```
+
+---
+
+# Integração entre sistemas
+
+Foi realizada integração com o banco externo desenvolvido por outro grupo:
+
+Banco integrado:
+
+```text
+db_estoque08
+```
+
+Objetivo:
+
+Atualizar automaticamente o estoque após realização de consultas.
+
+---
+
+## Tabela intermediária criada
+
+```sql
+CREATE TABLE ConsultaProduto(
+
+id_consulta INT,
+id_produto INT,
+quantidade INT,
+
+PRIMARY KEY(id_consulta,id_produto)
+
+);
+```
+
+Exemplo:
+
+```sql
+INSERT INTO ConsultaProduto
+VALUES
+(20,7,2),
+(20,12,1),
+(20,15,3);
+```
+
+---
+
+# Fluxo completo da integração
+
+```text
+Consulta realizada
+        ↓
+Trigger tr_FaturarConsulta
+        ↓
+Pagamento gerado
+        ↓
+ConsultaProduto identifica materiais utilizados
+        ↓
+Registro enviado para saída de estoque
+        ↓
+Trigger do estoque dispara
+        ↓
+Estoque atualizado automaticamente
+```
+
+---
+
+# Testes realizados
+
+Arquivo:
+
+```text
+testes/testes_integracao.sql
+```
+
+Testes executados:
+
+- criação automática de pagamentos
+- geração automática de saída do estoque
+- atualização de estoque
+- integração entre sistemas
+- validação das regras de negócio
+
+---
+
+# Como executar o projeto
+
+## 1 Importar banco de estoque
+
+Executar:
+
+```text
+db_estoque08_dump.sql
+```
+
+---
+
+## 2 Importar banco principal
+
+Executar:
+
+```text
+medcare_dump_integrado.sql
+```
+
+---
+
+## 3 Executar testes
+
+Executar:
+
+```text
+testes_integracao.sql
+```
+
+---
+
+# Resultados alcançados
+
+✔ Sistema hospitalar funcional
+
+✔ Modelagem relacional
+
+✔ Procedures
+
+✔ Views
+
+✔ Triggers
+
+✔ Regras de negócio
+
+✔ Faturamento automático
+
+✔ Integração entre sistemas
+
+✔ Controle automático de estoque
+
+✔ Atualização automática de dados
+
+---
+
